@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexusMovie — آرشیو فیلم</title>
+<style>
+:root{--bg:#0b0914;--panel:#17122b;--panel2:#211a3d;--violet:#7c5cd6;--violet2:#9d82e8;--lemon:#f1e97f;--text:#f5f2ff;--muted:#a99bd8;--line:#2e2560}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 520px at 85% -10%,#2c2160,var(--bg) 60%);color:var(--text);font-family:Tahoma,system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(11,9,20,.78);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;padding:14px 28px;flex-wrap:wrap;max-width:1500px;margin:auto}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;letter-spacing:.3px}
+.logo .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,var(--violet),#3d2a7a);display:flex;align-items:center;justify-content:center;color:var(--lemon);font-size:19px}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px}
+button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s}
+button:hover{border-color:var(--violet);background:var(--panel2)}
+.tabs button{border:none;background:transparent}
+.tabs button.on{background:var(--violet);color:#fff}
+button.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+button.primary:hover{background:var(--violet2)}
+input,textarea{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 14px;font-size:15px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--violet)}
+#search{flex:1;min-width:170px}
+main{padding:10px 28px 50px;max-width:1500px;margin:auto}
+h2{font-size:20px;margin:28px 0 14px;display:flex;align-items:center;gap:10px}
+h2::after{content:'';flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.2s;position:relative}
+.card:hover{transform:translateY(-5px);border-color:var(--violet);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.poster{aspect-ratio:2/3;background:linear-gradient(160deg,#3d3460,#17122e);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-weight:700;color:var(--muted);background-size:cover;background-position:center;position:relative}
+.poster .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;background:rgba(11,9,20,.45);opacity:0;transition:.2s}
+.card:hover .play{opacity:1}
+.meta{padding:10px 12px}
+.meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--muted)}
+.badge{position:absolute;top:8px;inset-inline-start:8px;background:rgba(11,9,20,.85);color:var(--lemon);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700;z-index:2}
+.watched-badge{position:absolute;top:8px;inset-inline-end:8px;background:var(--violet);color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;z-index:2}
+.missing-badge{position:absolute;bottom:8px;inset-inline-start:8px;background:#8a2f3d;color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;z-index:2}
+.progress{height:5px;background:#2e2560}.progress i{display:block;height:100%;background:var(--lemon)}
+.empty{color:var(--muted);text-align:center;padding:80px 20px;font-size:17px;line-height:2.1}
+.modal{position:fixed;inset:0;background:rgba(5,3,12,.8);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+.modal.open{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px;max-width:880px;width:100%;max-height:88vh;overflow:auto;padding:26px}
+.sheet h2{margin-top:0}.sheet h2::after{display:none}
+.sheet label{display:block;margin:16px 0 6px;color:var(--muted);font-size:14px}
+.sheet input,.sheet textarea{width:100%}
+.row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.plan-list{font-size:13px;line-height:2;direction:ltr;text-align:left;word-break:break-all}
+.plan-list .to{color:var(--lemon)}
+.ep-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ep{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:12px;padding:9px 14px}
+.ep b{flex:1}.ep small{color:var(--muted)}
+.ep.gap{opacity:.55;border:1px dashed #8a2f3d}
+.detail-head{display:flex;gap:20px}
+.detail-head img{width:170px;border-radius:14px}
+.detail-head p{color:var(--muted);line-height:1.9}
+.candidate{display:flex;gap:14px;background:var(--panel2);border-radius:14px;padding:12px;margin-top:10px;align-items:center}
+.candidate img{width:56px;border-radius:8px}
+.candidate div{flex:1}.candidate p{color:var(--muted);font-size:13px;line-height:1.8;margin:4px 0 0}
+#toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%);background:var(--violet);color:#fff;padding:12px 22px;border-radius:14px;font-weight:700;display:none;z-index:20;max-width:90vw;text-align:center}
+footer{color:var(--muted);text-align:center;padding:24px;font-size:13px}
+#progress-wrap{display:none;max-width:1500px;margin:16px auto 0;padding:0 28px}
+#progress-label{font-size:14px;color:var(--muted);margin-bottom:7px}
+#progress-track{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#progress-bar{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--lemon));transition:width .35s}
+button:disabled{opacity:.45;cursor:wait}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo"><span class="mark">▶</span><span>NexusMovie<small>آرشیو فیلم شخصی</small></span></div>
+  <div class="tabs">
+    <button data-tab="all" class="on">همه</button>
+    <button data-tab="movie">فیلم‌ها</button>
+    <button data-tab="series">سریال‌ها</button>
+  </div>
+  <input id="search" placeholder="جستجو...">
+  <button id="btn-scan">اسکن فولدرها</button>
+  <button id="btn-meta">دریافت پوسترها</button>
+  <button id="btn-organize">مرتب‌سازی فولدرها</button>
+  <button id="btn-folder-posters">پوستر روی فولدرها</button>
+  <button id="btn-settings">تنظیمات</button>
+  <button id="btn-exit">خروج</button>
+</div></header>
+<div id="progress-wrap"><div id="progress-label"></div>
+<div id="progress-track"><i id="progress-bar"></i></div></div>
+<main id="main"></main>
+<footer>NexusMovie — هر چند وقت یک بار اجراش کن، آرشیوت را مرتب کن و تمام؛ وابستگی‌ای در کار نیست.</footer>
+
+<div class="modal" id="modal-settings"><div class="sheet">
+  <h2>تنظیمات</h2>
+  <label>فولدرهای منبع فیلم (هر خط یک مسیر)</label>
+  <textarea id="cfg-sources" rows="4" dir="ltr" placeholder="D:\Movies&#10;E:\Downloads"></textarea>
+  <div class="row" style="margin-top:8px"><button id="pick-source">انتخاب فولدر منبع...</button></div>
+  <label>فولدر مقصد مرتب‌سازی</label>
+  <div style="display:flex;gap:8px">
+    <input id="cfg-dest" dir="ltr" placeholder="D:\Archive" style="flex:1">
+    <button id="pick-dest">انتخاب...</button>
+  </div>
+  <label>کلید TMDB (API Key نسخه ۳ یا Read Access Token نسخه ۴)</label>
+  <input id="cfg-tmdb" dir="ltr" placeholder="TMDB key or token">
+  <div class="row"><button class="primary" id="cfg-save">ذخیره</button><button data-close>بستن</button></div>
+</div></div>
+
+<div class="modal" id="modal-plan"><div class="sheet">
+  <h2>پیش‌نمایش مرتب‌سازی</h2>
+  <p id="plan-summary"></p>
+  <div class="plan-list" id="plan-list"></div>
+  <div class="row">
+    <button class="primary" id="plan-go">انجام بده</button>
+    <button id="plan-undo">برگرداندن آخرین مرتب‌سازی</button>
+    <button data-close>بستن</button>
+  </div>
+</div></div>
+
+<div class="modal" id="modal-detail"><div class="sheet" id="detail-sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+let items=[], config={}, missing={}, tab='all', query='';
+const $=s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4200)}
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  return r.json();
+}
+const nameOf=it=>(it.tmdb&&it.tmdb.name)||it.title;
+const yearOf=it=>(it.tmdb&&it.tmdb.year)||it.year||'';
+const posterOf=it=>(it.tmdb&&it.tmdb.poster_file)?'/poster/'+encodeURIComponent(it.id):null;
+function cardHTML(title,sub,poster,badge,watched,progress,onclick,missingCount){
+  const bg=poster?`background-image:url(${poster})`:'';
+  return `<div class="card" onclick="${onclick}">
+    ${badge?`<span class="badge">${badge}</span>`:''}
+    ${watched?'<span class="watched-badge">دیده‌شده</span>':''}
+    ${missingCount?`<span class="missing-badge">${missingCount} قسمت گمشده</span>`:''}
+    <div class="poster" style="${bg}">${poster?'':title}<span class="play">▶</span></div>
+    ${progress?`<div class="progress"><i style="width:${progress}%"></i></div>`:''}
+    <div class="meta"><b>${title}</b><small>${sub}</small></div></div>`;
+}
+function render(){
+  const main=$('#main');
+  const filtered=items.filter(it=>nameOf(it).toLowerCase().includes(query));
+  if(!items.length){
+    main.innerHTML='<div class="empty">هنوز فیلمی اسکن نشده.<br>از «تنظیمات» فولدرهای فیلم را معرفی کن و بعد «اسکن فولدرها» را بزن.</div>';
+    return;
+  }
+  let html='';
+  const cont=filtered.filter(it=>it.position>30&&!it.watched);
+  if(cont.length&&tab==='all'){
+    html+='<h2>ادامه تماشا</h2><div class="grid">'+cont.map(it=>{
+      const pct=it.duration?Math.round(it.position/it.duration*100):0;
+      const label=it.kind==='episode'?`فصل ${it.season} قسمت ${it.episode}`:yearOf(it);
+      return cardHTML(nameOf(it),label,posterOf(it),'',false,pct,`playItem('${it.id}')`);
+    }).join('')+'</div>';
+  }
+  if(tab!=='series'){
+    const movies=filtered.filter(it=>it.kind==='movie');
+    if(movies.length){
+      html+='<h2>فیلم‌ها</h2><div class="grid">'+movies.map(it=>
+        cardHTML(nameOf(it),[yearOf(it),it.tmdb&&it.tmdb.rating?'★ '+it.tmdb.rating:''].filter(Boolean).join(' · '),
+          posterOf(it),it.quality||'',it.watched,0,`showMovie('${it.id}')`)
+      ).join('')+'</div>';
+    }
+  }
+  if(tab!=='movie'){
+    const groups={};
+    filtered.filter(it=>it.kind==='episode').forEach(it=>{
+      const k=nameOf(it); (groups[k]=groups[k]||[]).push(it);
+    });
+    const names=Object.keys(groups).sort();
+    if(names.length){
+      html+='<h2>سریال‌ها</h2><div class="grid">'+names.map(n=>{
+        const eps=groups[n], seasons=new Set(eps.map(e=>e.season)).size;
+        const gaps=missing[n]?Object.values(missing[n]).flat().length:0;
+        return cardHTML(n,`${seasons} فصل · ${eps.length} قسمت`,posterOf(eps[0]),'',
+          eps.every(e=>e.watched),0,`showSeries('${n.replace(/'/g,"\\'")}')`,gaps);
+      }).join('')+'</div>';
+    }
+  }
+  main.innerHTML=html||'<div class="empty">چیزی پیدا نشد.</div>';
+}
+async function load(){
+  const d=await api('/api/library');
+  items=d.items; config=d.config; missing=d.missing||{}; render();
+}
+async function playItem(id){
+  const r=await api('/api/play',{id});
+  toast(r.player==='mpv'?'در حال پخش...':'با پلیر پیش‌فرض باز شد');
+  setTimeout(load,4000);
+}
+function matchButton(it){
+  return `<button onclick="showMatch('${it.id}')">اصلاح تطبیق TMDB</button>`;
+}
+function showMovie(id){
+  const it=items.find(i=>i.id===id);
+  $('#detail-sheet').innerHTML=`
+    <div class="detail-head">
+      ${posterOf(it)?`<img src="${posterOf(it)}">`:''}
+      <div><h2>${nameOf(it)} ${yearOf(it)?'('+yearOf(it)+')':''}</h2>
+      <p>${(it.tmdb&&it.tmdb.overview)||''}</p>
+      <p>${it.tmdb&&it.tmdb.rating?'امتیاز TMDB: ★ '+it.tmdb.rating:''} ${it.quality?'· کیفیت '+it.quality:''}</p></div>
+    </div>
+    <div class="row">
+      <button class="primary" onclick="playItem('${it.id}')">${it.position>30?'ادامه تماشا':'پخش'}</button>
+      <button onclick="toggleWatched('${it.id}',${!it.watched},'movie')">${it.watched?'علامت دیده‌نشده':'علامت دیده‌شده'}</button>
+      ${matchButton(it)}
+      <button data-close>بستن</button>
+    </div>`;
+  openModal('#modal-detail');
+}
+function showSeries(name){
+  const eps=items.filter(i=>i.kind==='episode'&&nameOf(i)===name)
+    .sort((a,b)=>a.season-b.season||a.episode-b.episode);
+  const bySeason={};
+  eps.forEach(e=>(bySeason[e.season]=bySeason[e.season]||[]).push(e));
+  let html=`<h2>${name}</h2>`;
+  for(const s of Object.keys(bySeason)){
+    const have=new Set(bySeason[s].map(e=>e.episode));
+    const max=Math.max(...have);
+    html+=`<h2>فصل ${s}</h2><div class="ep-list">`;
+    for(let n=1;n<=max;n++){
+      const e=bySeason[s].find(x=>x.episode===n);
+      if(!e){
+        html+=`<div class="ep gap"><b>قسمت ${n}</b><small>در آرشیو نیست</small></div>`;
+      }else{
+        html+=`<div class="ep"><b>قسمت ${e.episode}</b>
+        <small>${e.quality||''} ${e.watched?'· دیده‌شده':''} ${e.position>30&&e.duration?'· '+Math.round(e.position/e.duration*100)+'٪ دیده شده':''}</small>
+        <button class="primary" onclick="playItem('${e.id}')">${e.position>30?'ادامه':'پخش'}</button>
+        <button onclick="toggleWatched('${e.id}',${!e.watched},'series','${name.replace(/'/g,"\\'")}')">${e.watched?'دیده‌نشده':'دیده‌شده'}</button>
+        </div>`;
+      }
+    }
+    html+='</div>';
+  }
+  html+=`<div class="row">${matchButton(eps[0])}<button data-close>بستن</button></div>`;
+  $('#detail-sheet').innerHTML=html;
+  openModal('#modal-detail');
+}
+async function showMatch(id){
+  const it=items.find(i=>i.id===id);
+  $('#detail-sheet').innerHTML=`
+    <h2>اصلاح تطبیق: ${it.title}</h2>
+    <div class="row" style="margin-top:0">
+      <input id="match-q" value="${it.title}" dir="ltr" style="flex:1">
+      <button class="primary" onclick="searchMatch('${id}')">جستجو در TMDB</button>
+    </div>
+    <div id="match-results"></div>
+    <div class="row"><button data-close>بستن</button></div>`;
+  openModal('#modal-detail');
+  searchMatch(id);
+}
+async function searchMatch(id){
+  const it=items.find(i=>i.id===id);
+  const q=$('#match-q').value;
+  $('#match-results').innerHTML='<p>در حال جستجو...</p>';
+  const r=await api('/api/search-match',{kind:it.kind,query:q});
+  if(r.error){$('#match-results').innerHTML=`<p>${r.error}</p>`;return}
+  window._candidates=r.results;
+  $('#match-results').innerHTML=r.results.map((c,i)=>`
+    <div class="candidate">
+      ${c.poster?`<img src="${c.poster}">`:''}
+      <div><b>${c.name} ${c.year?'('+c.year+')':''}</b> <small>★ ${c.rating}</small>
+      <p>${c.overview}</p></div>
+      <button class="primary" onclick="applyMatch('${id}',${i})">همینه</button>
+    </div>`).join('')||'<p>نتیجه‌ای پیدا نشد.</p>';
+}
+async function applyMatch(id,i){
+  const r=await api('/api/apply-match',{id,hit:window._candidates[i]});
+  toast(r.error||('تطبیق اصلاح شد ('+r.updated+' فایل)'));
+  $('#modal-detail').classList.remove('open'); load();
+}
+async function toggleWatched(id,val,view,name){
+  await api('/api/watched',{id,watched:val}); await load();
+  if(view==='movie') showMovie(id); else if(name) showSeries(name);
+}
+function openModal(sel){document.querySelector(sel).classList.add('open')}
+document.addEventListener('click',e=>{
+  if(e.target.hasAttribute('data-close')) e.target.closest('.modal').classList.remove('open');
+  if(e.target.classList.contains('modal')) e.target.classList.remove('open');
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); tab=b.dataset.tab; render();
+});
+$('#search').oninput=e=>{query=e.target.value.toLowerCase();render()};
+let busy=false;
+async function runJob(path,onDone){
+  if(busy) return;
+  busy=true;
+  document.querySelectorAll('header button').forEach(b=>b.disabled=true);
+  const wrap=$('#progress-wrap'),bar=$('#progress-bar'),label=$('#progress-label');
+  wrap.style.display='block'; bar.style.width='4%';
+  const started=await api(path,{});
+  const jobId=started.job;
+  const timer=setInterval(async()=>{
+    const job=await api('/api/job/'+jobId);
+    const pct=job.total?Math.round(job.done/job.total*100):4;
+    bar.style.width=Math.max(pct,4)+'%';
+    label.textContent=job.label+(job.total?` — ${job.done} از ${job.total} (${pct}٪)`:' ...');
+    if(job.finished){
+      clearInterval(timer);
+      bar.style.width='100%';
+      setTimeout(()=>{wrap.style.display='none';bar.style.width='0'},700);
+      busy=false;
+      document.querySelectorAll('header button').forEach(b=>b.disabled=false);
+      if(job.error) toast('خطا: '+job.error);
+      else if(onDone) onDone(job.result||{});
+      load();
+    }
+  },450);
+}
+$('#btn-scan').onclick=()=>runJob('/api/scan',r=>toast(r.count+' فایل پیدا شد'));
+$('#btn-meta').onclick=()=>runJob('/api/metadata',r=>
+  toast(r.error||(r.done+' پوستر گرفته شد'+(r.failed?'، '+r.failed+' پیدا نشد':''))));
+$('#btn-folder-posters').onclick=()=>runJob('/api/folder-posters',r=>
+  toast(r.error||(r.done+' فولدر پوستر گرفت'+(r.failed?'، '+r.failed+' ناموفق':''))));
+$('#btn-exit').onclick=async()=>{
+  if(!confirm('برنامه بسته شود؟')) return;
+  await api('/api/exit',{});
+  document.body.innerHTML='<div class="empty">NexusMovie بسته شد. این تب را هم می‌توانی ببندی.</div>';
+};
+$('#btn-settings').onclick=()=>{
+  $('#cfg-sources').value=(config.sources||[]).join('\n');
+  $('#cfg-dest').value=config.dest||'';
+  $('#cfg-tmdb').value=config.tmdb_key||'';
+  openModal('#modal-settings');
+};
+async function pickFolder(){
+  toast('پنجره انتخاب فولدر باز شد...');
+  const r=await api('/api/pick-folder',{});
+  if(r.error){toast(r.error);return null}
+  return r.path||null;
+}
+$('#pick-source').onclick=async()=>{
+  const p=await pickFolder(); if(!p) return;
+  const cur=$('#cfg-sources').value.trim();
+  $('#cfg-sources').value=cur?cur+'\n'+p:p;
+};
+$('#pick-dest').onclick=async()=>{
+  const p=await pickFolder(); if(p) $('#cfg-dest').value=p;
+};
+$('#cfg-save').onclick=async()=>{
+  await api('/api/config',{
+    sources:$('#cfg-sources').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    dest:$('#cfg-dest').value.trim(), tmdb_key:$('#cfg-tmdb').value.trim()});
+  $('#modal-settings').classList.remove('open'); toast('ذخیره شد'); load();
+};
+$('#btn-organize').onclick=async()=>{
+  const r=await api('/api/plan');
+  $('#plan-summary').textContent=r.plan.length?
+    r.plan.length+' فایل جابه‌جا و تغییر نام داده می‌شود:' :
+    'همه فایل‌ها سر جایشان هستند یا فولدر مقصد در تنظیمات خالی است.';
+  $('#plan-list').innerHTML=r.plan.slice(0,200).map(p=>
+    `${p.from}<br><span class="to">→ ${p.to}</span>${p.exists?' (مقصد وجود دارد، رد می‌شود)':''}<br>`).join('');
+  openModal('#modal-plan');
+};
+$('#plan-go').onclick=()=>{
+  $('#modal-plan').classList.remove('open');
+  runJob('/api/organize',r=>toast(r.moved+' فایل مرتب شد'));
+};
+$('#plan-undo').onclick=async()=>{
+  const r=await api('/api/undo',{});
+  toast(r.restored+' فایل برگردانده شد'); $('#modal-plan').classList.remove('open'); load();
+};
+load();
+</script>
+</body>
+</html>
